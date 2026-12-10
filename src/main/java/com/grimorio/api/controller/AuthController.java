@@ -51,7 +51,7 @@ public class AuthController {
         }
 
         Usuario salvo = usuarioRepository.save(novoUsuario);
-        salvo.setSenha(null); // Não devolve a senha no JSON
+        salvo.setSenha(null);
         return ResponseEntity.ok(salvo);
     }
 
@@ -67,7 +67,6 @@ public class AuthController {
         }
 
         Usuario usuario = usuarioOpt.get();
-        // Permite trocar o papel no momento do login se o usuário escolher outro
         String papelEscolhido = credenciais.get("papel");
         if (papelEscolhido != null && (papelEscolhido.equals("MESTRE") || papelEscolhido.equals("JOGADOR"))) {
             usuario.setPapel(papelEscolhido);
@@ -76,5 +75,32 @@ public class AuthController {
 
         usuario.setSenha(null);
         return ResponseEntity.ok(usuario);
+    }
+
+    @PutMapping("/perfil/{id}")
+    public ResponseEntity<?> atualizarPerfil(@PathVariable Long id, @RequestBody Map<String, String> dados) {
+        Optional<Usuario> usuarioOpt = usuarioRepository.findById(id);
+        if (usuarioOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("erro", "Usuário não encontrado."));
+        }
+
+        Usuario usuario = usuarioOpt.get();
+
+        if (dados.containsKey("nome") && dados.get("nome") != null && !dados.get("nome").isBlank()) {
+            usuario.setNome(dados.get("nome").trim());
+        }
+
+        if (dados.containsKey("senha") && dados.get("senha") != null && !dados.get("senha").isBlank()) {
+            usuario.setSenha(dados.get("senha"));
+        }
+
+        if (dados.containsKey("avatarUrl")) {
+            usuario.setAvatarUrl(dados.get("avatarUrl"));
+        }
+
+        Usuario atualizado = usuarioRepository.save(usuario);
+        atualizado.setSenha(null);
+        return ResponseEntity.ok(atualizado);
     }
 }

@@ -1,9 +1,7 @@
 package com.grimorio.api.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
 
-@Data
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
@@ -21,7 +19,58 @@ public class Usuario {
     @Column(nullable = false)
     private String senha;
 
-    // "JOGADOR" ou "MESTRE"
     @Column(nullable = false)
-    private String papel;
+    private String papel; // "JOGADOR" ou "MESTRE"
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String avatarUrl;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getLogin() {
+        return login;
+    }
+
+    public void setLogin(String login) {
+        this.login = login;
+    }
+
+    public String getSenha() {
+        return senha;
+    }
+
+    public void setSenha(String senha) {
+        this.senha = senha;
+    }
+
+    public String getPapel() {
+        return papel;
+    }
+
+    public void setPapel(String papel) {
+        this.papel = papel;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
 }
