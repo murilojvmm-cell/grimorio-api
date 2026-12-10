@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -103,5 +104,15 @@ public class MesaController {
             rolagem.setCampanha(campanha);
             return ResponseEntity.ok(rolagemRepo.save(rolagem));
         }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{campanhaId}/rolagens")
+    public ResponseEntity<Void> limparHistoricoRolagens(@PathVariable Long campanhaId) {
+        List<RolagemHistorico> todas = rolagemRepo.findTop20ByCampanhaIdOrderByCriadoEmDesc(campanhaId);
+        while (!todas.isEmpty()) {
+            rolagemRepo.deleteAll(todas);
+            todas = rolagemRepo.findTop20ByCampanhaIdOrderByCriadoEmDesc(campanhaId);
+        }
+        return ResponseEntity.noContent().build();
     }
 }
