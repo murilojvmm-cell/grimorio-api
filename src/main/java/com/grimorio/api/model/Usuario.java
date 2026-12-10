@@ -26,6 +26,10 @@ public class Usuario {
     @Column(columnDefinition = "LONGTEXT")
     private String avatarUrl;
 
+    private String perguntaSecreta;
+
+    private String respostaSecreta;
+
     public Long getId() {
         return id;
     }
@@ -72,5 +76,21 @@ public class Usuario {
 
     public void setAvatarUrl(String avatarUrl) {
         this.avatarUrl = avatarUrl;
+    }
+
+    public String getPerguntaSecreta() {
+        return perguntaSecreta;
+    }
+
+    public void setPerguntaSecreta(String perguntaSecreta) {
+        this.perguntaSecreta = perguntaSecreta;
+    }
+
+    public String getRespostaSecreta() {
+        return respostaSecreta;
+    }
+
+    public void setRespostaSecreta(String respostaSecreta) {
+        this.respostaSecreta = respostaSecreta;
     }
 }

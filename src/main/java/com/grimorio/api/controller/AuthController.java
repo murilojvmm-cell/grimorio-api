@@ -24,7 +24,10 @@ public class AuthController {
     @GetMapping
     public List<Usuario> listarUsuarios() {
         List<Usuario> usuarios = usuarioRepository.findAll();
-        usuarios.forEach(u -> u.setSenha(null));
+        usuarios.forEach(u -> {
+            u.setSenha(null);
+            u.setRespostaSecreta(null);
+        });
         return usuarios;
     }
 
@@ -49,9 +52,13 @@ public class AuthController {
             (!novoUsuario.getPapel().equals("MESTRE") && !novoUsuario.getPapel().equals("JOGADOR"))) {
             novoUsuario.setPapel("JOGADOR");
         }
+        if (novoUsuario.getRespostaSecreta() != null) {
+            novoUsuario.setRespostaSecreta(novoUsuario.getRespostaSecreta().trim().toLowerCase());
+        }
 
         Usuario salvo = usuarioRepository.save(novoUsuario);
         salvo.setSenha(null);
+        salvo.setRespostaSecreta(null);
         return ResponseEntity.ok(salvo);
     }
 
@@ -74,6 +81,7 @@ public class AuthController {
         }
 
         usuario.setSenha(null);
+        usuario.setRespostaSecreta(null);
         return ResponseEntity.ok(usuario);
     }
 
@@ -99,8 +107,59 @@ public class AuthController {
             usuario.setAvatarUrl(dados.get("avatarUrl"));
         }
 
+        if (dados.containsKey("perguntaSecreta") && dados.get("perguntaSecreta") != null && !dados.get("perguntaSecreta").isBlank()) {
+            usuario.setPerguntaSecreta(dados.get("perguntaSecreta").trim());
+        }
+
+        if (dados.containsKey("respostaSecreta") && dados.get("respostaSecreta") != null && !dados.get("respostaSecreta").isBlank()) {
+            usuario.setRespostaSecreta(dados.get("respostaSecreta").trim().toLowerCase());
+        }
+
         Usuario atualizado = usuarioRepository.save(usuario);
         atualizado.setSenha(null);
+        atualizado.setRespostaSecreta(null);
         return ResponseEntity.ok(atualizado);
+    }
+
+    @GetMapping("/pergunta/{login}")
+    public ResponseEntity<?> buscarPergunta(@PathVariable String login) {
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByLogin(login.trim().toLowerCase());
+        if (usuarioOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("erro", "Login não encontrado."));
+        }
+        String pergunta = usuarioOpt.get().getPerguntaSecreta();
+        if (pergunta == null || pergunta.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("erro", "Esta conta não cadastrou pergunta secreta. Peça ao Mestre ou entre em Perfil após logar."));
+        }
+        return ResponseEntity.ok(Map.of("perguntaSecreta", pergunta));
+    }
+
+    @PostMapping("/redefinir-senha")
+    public ResponseEntity<?> redefinirSenha(@RequestBody Map<String, String> dados) {
+        String login = dados.getOrDefault("login", "").trim().toLowerCase();
+        String resposta = dados.getOrDefault("respostaSecreta", "").trim().toLowerCase();
+        String novaSenha = dados.getOrDefault("novaSenha", "");
+
+        if (login.isBlank() || resposta.isBlank() || novaSenha.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("erro", "Preencha todos os campos."));
+        }
+
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByLogin(login);
+        if (usuarioOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("erro", "Usuário não encontrado."));
+        }
+
+        Usuario usuario = usuarioOpt.get();
+        if (usuario.getRespostaSecreta() == null || !usuario.getRespostaSecreta().equals(resposta)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("erro", "Resposta secreta incorreta."));
+        }
+
+        usuario.setSenha(novaSenha);
+        usuarioRepository.save(usuario);
+        return ResponseEntity.ok(Map.of("mensagem", "Senha alterada com sucesso! Já pode entrar."));
     }
 }
