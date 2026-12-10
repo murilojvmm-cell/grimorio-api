@@ -31,6 +31,12 @@ public class AuthController {
         return usuarios;
     }
 
+    @DeleteMapping("/limpar-usuarios")
+    public ResponseEntity<?> limparUsuarios() {
+        usuarioRepository.deleteAll();
+        return ResponseEntity.ok(Map.of("mensagem", "Todos os usuários foram removidos com sucesso."));
+    }
+
     @PostMapping("/cadastrar")
     public ResponseEntity<?> cadastrar(@RequestBody Usuario novoUsuario) {
         if (novoUsuario.getLogin() == null || novoUsuario.getLogin().isBlank() ||
@@ -131,7 +137,7 @@ public class AuthController {
         String pergunta = usuarioOpt.get().getPerguntaSecreta();
         if (pergunta == null || pergunta.isBlank()) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("erro", "Esta conta não cadastrou pergunta secreta. Peça ao Mestre ou entre em Perfil após logar."));
+                    .body(Map.of("erro", "Esta conta não cadastrou pergunta secreta."));
         }
         return ResponseEntity.ok(Map.of("perguntaSecreta", pergunta));
     }
